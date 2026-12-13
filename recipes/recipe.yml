@@ -1,13 +1,15 @@
----
 # yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
-# image will be published to ghcr.io/<user>/<name>
-name: template
+# image will be published to ghcr.io/vokhactri/silverblue
+name: silverblue
 # description will be included in the image's metadata
-description: This is my personal OS image.
+description: Personal Fedora Silverblue image built with BlueBuild.
 
-# the base image to build on top of (FROM) and the version tag to use
+# the base image to build on top of (FROM) and the version tag to use.
+# image-version is pinned to a Fedora release so the image never jumps to a
+# new major version on its own; Renovate opens a PR when a new one is out.
 base-image: ghcr.io/ublue-os/silverblue-main
-image-version: latest # You can pin to a specific version of Fedora as well
+# renovate: datasource=docker depName=ghcr.io/ublue-os/silverblue-main
+image-version: 45
 
 # module configuration, executed in order
 # you can include multiple instances of the same module
@@ -15,31 +17,26 @@ modules:
   - type: files
     files:
       - source: system
-        destination: / # copies files/system/* (* means everything inside it) into your image's root folder /
+        destination: / # copies files/system/* into the image's root folder /
 
   - type: dnf
-    repos:
-      copr:
-        - atim/starship
     install:
       packages:
-        - micro
-        - starship
+        - zsh
     remove:
       packages:
-        # example: removing firefox (in favor of the flatpak)
-        # "firefox" is the main package, "firefox-langpacks" is a dependency
+        # use the Flatpak Firefox instead of the RPM
         - firefox
-        - firefox-langpacks # also remove firefox dependency (not required for all packages, this is a special case)
+        - firefox-langpacks
 
   - type: default-flatpaks
     configurations:
-      - notify: true # Send notification after install/uninstall is finished (true/false)
+      - notify: true
         scope: system
-        # If no repo information is specified, Flathub will be used by default
-        install: # system flatpaks we want all users to have and not remove
+        install:
           - org.mozilla.firefox
-          - org.gnome.Loupe
-      - scope: user # Also add Flathub user repo, but no user packages
+          - com.github.tchx84.Flatseal
+          - com.mattjakeman.ExtensionManager
+      - scope: user # also add the Flathub user remote, but no user apps
 
-  - type: signing # this sets up the proper policy & signing files for signed images to work fully
+  - type: signing # sets up the policy & signing files for signed images
