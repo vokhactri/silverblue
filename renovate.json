@@ -1,4 +1,15 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>vokhactri/renovate-config"]
+  "extends": ["github>vokhactri/renovate-config"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Fedora version of the BlueBuild base image. Only plain major tags (45, 46), not latest-YYYYMMDD or gts.",
+      "managerFilePatterns": ["/^recipes/.+\\.ya?ml$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*image-version:\\s*(?<currentValue>\\d+)"
+      ],
+      "versioningTemplate": "regex:^(?<major>\\d+)$"
+    }
+  ]
 }
