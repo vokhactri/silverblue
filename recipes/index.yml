@@ -33,6 +33,9 @@ modules:
         - oniguruma
         - ncurses-term
         - nautilus-python
+        - breeze-cursor-theme
+        - gnome-tweaks
+        - gnome-shell-extension-appindicator
         - repo: terra
           packages:
             - helium-browser-bin
@@ -44,7 +47,19 @@ modules:
         - firefox
         - firefox-langpacks
         - ptyxis
+        - gnome-classic-session
+        - gnome-software
+        - gnome-tour
+        - yelp
 
   - from-file: flatpak.yml
+
+  - type: script
+    scripts:
+      - gnome-extensions.sh
+
+  - type: gschema-overrides
+    include:
+      - zz1-desktop.gschema.override
 
   - type: signing # sets up the policy & signing files for signed images
