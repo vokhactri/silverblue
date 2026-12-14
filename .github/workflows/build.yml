@@ -5,6 +5,9 @@ on:
         "00 06 * * *" # build at 06:00 UTC every day
         # (20 minutes after last ublue images start building)
   push:
+    # PR branches are built by the pull_request event, so only main needs a push build
+    branches:
+      - main
     paths-ignore: # don't rebuild if only documentation has changed
       - "**.md"
 
@@ -14,29 +17,149 @@ concurrency:
   # only run one build at a time
   group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
   cancel-in-progress: true
+env:
+  RECIPE: recipes/recipe.yml
 jobs:
+  # On a push to main, look for the merged PR's image. If a successful PR build
+  # produced it from the same tree as the new main commit, give that image the
+  # release tags and sign it instead of building the same thing again.
+  promote:
+    name: Promote PR Image
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+      id-token: write
+    outputs:
+      promoted: ${{ steps.done.outputs.promoted }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Find matching PR build
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tree=$(git rev-parse 'HEAD^{tree}')
+          pr=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/pulls" \
+            --jq '[.[] | select(.merged_at != null and .base.ref == "main")][0].number // empty')
+          if [[ -z "${pr}" ]]; then
+            echo "No merged PR for ${GITHUB_SHA}, a full build will run."
+            exit 0
+          fi
+          head=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${pr}" --jq .head.sha)
+          runs=$(gh run list --workflow build.yml --event pull_request --commit "${head}" \
+            --status success --limit 5 --json databaseId --jq '.[].databaseId')
+          for run in ${runs}; do
+            dir="${RUNNER_TEMP}/pr-image-${run}"
+            gh run download "${run}" --name pr-image --dir "${dir}" || continue
+            if [[ "$(jq -r .tree "${dir}/pr-image.json")" == "${tree}" ]]; then
+              echo "PR #${pr} run ${run} built tree ${tree}."
+              echo "image=$(jq -r .image "${dir}/pr-image.json")" >> "${GITHUB_OUTPUT}"
+              echo "digest=$(jq -r .digest "${dir}/pr-image.json")" >> "${GITHUB_OUTPUT}"
+              exit 0
+            fi
+          done
+          echo "No successful build of PR #${pr} matches tree ${tree}, a full build will run."
+
+      - name: Tag image
+        if: steps.find.outputs.digest != ''
+        env:
+          IMAGE: ${{ steps.find.outputs.image }}
+          DIGEST: ${{ steps.find.outputs.digest }}
+          REGISTRY_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(yq -r '.["image-version"]' "${RECIPE}")
+          date=$(date -u +%Y%m%d)
+          registry=${IMAGE%%/*}
+          repo=${IMAGE#*/}
+          token=$(curl -fsS -u "${GITHUB_ACTOR}:${REGISTRY_TOKEN}" \
+            "https://${registry}/token?scope=repository:${repo}:pull,push" | jq -r .token)
+          accept='application/vnd.oci.image.index.v1+json,application/vnd.oci.image.manifest.v1+json'
+          accept+=',application/vnd.docker.distribution.manifest.list.v2+json,application/vnd.docker.distribution.manifest.v2+json'
+          manifest="${RUNNER_TEMP}/manifest.json"
+          media_type=$(curl -fsS -H "Authorization: Bearer ${token}" -H "Accept: ${accept}" \
+            -o "${manifest}" -w '%header{content-type}' \
+            "https://${registry}/v2/${repo}/manifests/${DIGEST}")
+          # same tags the BlueBuild CLI gives a main build
+          for tag in latest "${version}" "${date}" "${date}-${version}" "${GITHUB_SHA::7}-${version}"; do
+            echo "Tagging ${IMAGE}:${tag}"
+            curl -fsS -X PUT -H "Authorization: Bearer ${token}" -H "Content-Type: ${media_type}" \
+              --data-binary "@${manifest}" "https://${registry}/v2/${repo}/manifests/${tag}"
+          done
+
+      - name: Install cosign
+        if: steps.find.outputs.digest != ''
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Sign image
+        if: steps.find.outputs.digest != ''
+        env:
+          IMAGE: ${{ steps.find.outputs.image }}
+          DIGEST: ${{ steps.find.outputs.digest }}
+          COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
+          COSIGN_PASSWORD: ""
+          REGISTRY_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cosign login "${IMAGE%%/*}" -u "${GITHUB_ACTOR}" -p "${REGISTRY_TOKEN}"
+          cosign sign --yes --key env://COSIGN_PRIVATE_KEY "${IMAGE}@${DIGEST}"
+          cosign verify --key cosign.pub "${IMAGE}@${DIGEST}" > /dev/null
+
+      - name: Report result
+        id: done
+        if: steps.find.outputs.digest != ''
+        run: echo "promoted=true" >> "${GITHUB_OUTPUT}"
+
   bluebuild:
     name: Build Custom Image
+    needs: promote
+    # runs when promote is skipped (not a push), finds nothing to reuse, or fails
+    if: ${{ !cancelled() && needs.promote.outputs.promoted != 'true' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
       id-token: write
-    strategy:
-      fail-fast: false # stop GH from cancelling all matrix builds if one fails
-      matrix:
-        recipe:
-          # !! Add your recipes here
-          - recipe.yml
     steps:
       # the build is fully handled by the reusable github action
       - name: Build Custom Image
         uses: blue-build/github-action@fb86c457fd3d0e13d5e9c1875c6305cf28b09234 # v1.14
         with:
-          recipe: ${{ matrix.recipe }}
+          recipe: recipe.yml
           cosign_private_key: ${{ secrets.SIGNING_SECRET }}
           registry_token: ${{ github.token }}
           pr_event_number: ${{ github.event.number }}
+          digestfile: ${{ runner.temp }}/digests.json
 
           # enabled by default, disable if your image is small and you want faster builds
           maximize_build_space: true
+
+      # record which tree the PR image was built from, so the push to main
+      # after the merge can reuse it
+      - name: Record PR image
+        if: github.event_name == 'pull_request'
+        env:
+          DIGESTS: ${{ runner.temp }}/digests.json
+        run: |
+          set -euo pipefail
+          ref=$(jq -r 'keys[0]' "${DIGESTS}")
+          jq -n \
+            --arg tree "$(git rev-parse 'HEAD^{tree}')" \
+            --arg image "${ref%:*}" \
+            --arg digest "$(jq -r '[.[]] | unique | if length == 1 then .[0] else error("expected one digest") end' "${DIGESTS}")" \
+            '{tree: $tree, image: $image, digest: $digest}' > "${RUNNER_TEMP}/pr-image.json"
+          cat "${RUNNER_TEMP}/pr-image.json"
+
+      - name: Upload PR image record
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-image
+          path: ${{ runner.temp }}/pr-image.json
+          retention-days: 30
