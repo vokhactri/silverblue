@@ -1,0 +1,23 @@
+name: Cleanup Old Images
+on:
+  schedule:
+    - cron: "15 0 * * *"
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}
+jobs:
+  cleanup:
+    name: Delete images older than 90 days
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - name: Delete old images
+        uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          packages: silverblue
+          older-than: 90 days
+          delete-orphaned-images: true
+          keep-n-tagged: 7
+          keep-n-untagged: 7

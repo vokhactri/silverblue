@@ -10,6 +10,7 @@ on:
       - main
     paths-ignore: # don't rebuild if only documentation has changed
       - "**.md"
+      - ".github/workflows/cleanup-old-images.yml"
 
   pull_request:
   workflow_dispatch: # allow manually triggering builds
@@ -18,7 +19,7 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
   cancel-in-progress: true
 env:
-  RECIPE: recipes/recipe.yml
+  RECIPE: recipes/index.yml
 jobs:
   # On a push to main, look for the merged PR's image. If a successful PR build
   # produced it from the same tree as the new main commit, give that image the
@@ -131,7 +132,7 @@ jobs:
       - name: Build Custom Image
         uses: blue-build/github-action@fb86c457fd3d0e13d5e9c1875c6305cf28b09234 # v1.14
         with:
-          recipe: recipe.yml
+          recipe: index.yml
           cosign_private_key: ${{ secrets.SIGNING_SECRET }}
           registry_token: ${{ github.token }}
           pr_event_number: ${{ github.event.number }}
@@ -139,6 +140,8 @@ jobs:
 
           # enabled by default, disable if your image is small and you want faster builds
           maximize_build_space: true
+
+          build_chunked_oci: true
 
       # record which tree the PR image was built from, so the push to main
       # after the merge can reuse it
