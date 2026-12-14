@@ -1,0 +1,14 @@
+[Unit]
+Description=NetBird mesh network client
+After=network-online.target NetworkManager.service
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=-/etc/sysconfig/netbird
+Environment=SYSTEMD_UNIT=netbird
+ExecStart=/usr/bin/netbird service run --log-file /var/log/netbird/client.log --daemon-addr unix:///var/run/netbird.sock
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

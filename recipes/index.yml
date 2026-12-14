@@ -28,6 +28,7 @@ modules:
     install:
       packages:
         - zsh
+        - stow
         - liberation-fonts
         - xdg-utils
         - gtk4-layer-shell
@@ -41,6 +42,7 @@ modules:
         - gnome-shell-extension-appindicator
         - fcitx5-autostart
         - fcitx5-lotus
+        - webkitgtk6.0
         - repo: terra
           packages:
             - helium-browser-bin
@@ -66,9 +68,14 @@ modules:
 
   - from-file: flatpak.yml
 
+  - type: brew
+    brew-analytics: false
+    nofile-limits: true
+
   - type: script
     scripts:
       - gnome-extensions.sh
+      - netbird.sh
 
   - type: gschema-overrides
     include:
@@ -82,6 +89,7 @@ modules:
         - setup-swap-ext4.service
         - greenboot-healthcheck.service
         - greenboot-set-rollback-trigger.service
+        - netbird.service
 
   - type: kargs
     kargs:
