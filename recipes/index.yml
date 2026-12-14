@@ -20,13 +20,30 @@ modules:
         destination: / # copies files/system/* into the image's root folder /
 
   - type: dnf
+    repos:
+      cleanup: true
+      files:
+        - terra.repo
     install:
       packages:
         - zsh
+        - liberation-fonts
+        - xdg-utils
+        - gtk4-layer-shell
+        - oniguruma
+        - ncurses-term
+        - nautilus-python
+        - repo: terra
+          packages:
+            - helium-browser-bin
+            - ghostty
+            - ghostty-nautilus
+            - jetbrainsmono-nerd-fonts
     remove:
       packages:
         - firefox
         - firefox-langpacks
+        - ptyxis
 
   - from-file: flatpak.yml
 
