@@ -25,18 +25,9 @@ modules:
         - zsh
     remove:
       packages:
-        # use the Flatpak Firefox instead of the RPM
         - firefox
         - firefox-langpacks
 
-  - type: default-flatpaks
-    configurations:
-      - notify: true
-        scope: system
-        install:
-          - org.mozilla.firefox
-          - com.github.tchx84.Flatseal
-          - com.mattjakeman.ExtensionManager
-      - scope: user # also add the Flathub user remote, but no user apps
+  - from-file: flatpak.yml
 
   - type: signing # sets up the policy & signing files for signed images
