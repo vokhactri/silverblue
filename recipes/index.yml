@@ -36,6 +36,8 @@ modules:
         - nautilus-python
         - breeze-cursor-theme
         - gnome-tweaks
+        - greenboot
+        - greenboot-default-health-checks
         - gnome-shell-extension-appindicator
         - fcitx5-autostart
         - fcitx5-lotus
@@ -50,10 +52,17 @@ modules:
         - firefox
         - firefox-langpacks
         - ptyxis
+        - zram-generator
+        - zram-generator-defaults
         - gnome-classic-session
         - gnome-software
         - gnome-tour
         - yelp
+
+  - type: files
+    files:
+      - source: greenboot
+        destination: /
 
   - from-file: flatpak.yml
 
@@ -69,5 +78,16 @@ modules:
     system:
       enabled:
         - fcitx5-lotus-server-enable.service
+        - setup-swap.service
+        - setup-swap-ext4.service
+        - greenboot-healthcheck.service
+        - greenboot-set-rollback-trigger.service
+
+  - type: kargs
+    kargs:
+      - zswap.enabled=1
+      - zswap.shrinker_enabled=1
+      - zswap.max_pool_percent=15
+      - zswap.compressor=lz4
 
   - type: signing # sets up the policy & signing files for signed images
