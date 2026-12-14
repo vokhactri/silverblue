@@ -24,6 +24,7 @@ modules:
       cleanup: true
       files:
         - terra.repo
+        - fcitx5-lotus.repo
     install:
       packages:
         - zsh
@@ -36,6 +37,8 @@ modules:
         - breeze-cursor-theme
         - gnome-tweaks
         - gnome-shell-extension-appindicator
+        - fcitx5-autostart
+        - fcitx5-lotus
         - repo: terra
           packages:
             - helium-browser-bin
@@ -61,5 +64,10 @@ modules:
   - type: gschema-overrides
     include:
       - zz1-desktop.gschema.override
+
+  - type: systemd
+    system:
+      enabled:
+        - fcitx5-lotus-server-enable.service
 
   - type: signing # sets up the policy & signing files for signed images
