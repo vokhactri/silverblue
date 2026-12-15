@@ -1,0 +1,12 @@
+[Unit]
+Description=Apply vokhactri/dotfiles with chezmoi on first login
+Documentation=https://github.com/vokhactri/dotfiles
+ConditionPathExists=!%h/.local/share/chezmoi
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/bin/nm-online -q -t 120
+ExecStart=/usr/bin/chezmoi init --apply --no-tty vokhactri/dotfiles
+
+[Install]
+WantedBy=default.target
