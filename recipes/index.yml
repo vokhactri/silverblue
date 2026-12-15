@@ -61,6 +61,17 @@ modules:
         - gnome-tour
         - yelp
 
+  # no weak deps: skips distrobox
+  - type: dnf
+    repos:
+      cleanup: true
+      copr:
+        - ublue-os/packages
+    install:
+      install-weak-deps: false
+      packages:
+        - uupd
+
   - type: bling
     install:
       - dconf-update-service
@@ -69,11 +80,17 @@ modules:
     files:
       - source: greenboot
         destination: /
+      # after dnf: overwrites uupd's own config
+      - source: uupd
+        destination: /
 
   - from-file: flatpak.yml
 
+  # uupd updates brew
   - type: brew
     brew-analytics: false
+    auto-update: false
+    auto-upgrade: false
     nofile-limits: true
 
   - type: script
@@ -94,6 +111,9 @@ modules:
         - greenboot-healthcheck.service
         - greenboot-set-rollback-trigger.service
         - netbird.service
+        - uupd.timer
+      disabled:
+        - rpm-ostreed-automatic.timer
 
   - type: kargs
     kargs:
