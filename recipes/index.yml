@@ -28,7 +28,7 @@ modules:
     install:
       packages:
         - zsh
-        - stow
+        - chezmoi
         - liberation-fonts
         - xdg-utils
         - gtk4-layer-shell
@@ -114,6 +114,9 @@ modules:
         - uupd.timer
       disabled:
         - rpm-ostreed-automatic.timer
+    user:
+      enabled:
+        - chezmoi-init.service
 
   - type: kargs
     kargs:
