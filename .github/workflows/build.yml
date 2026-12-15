@@ -131,7 +131,7 @@ jobs:
     steps:
       # the build is fully handled by the reusable github action
       - name: Build Custom Image
-        uses: blue-build/github-action@cd59e39f9f0d64b4db00d337e097e26cf2fa3e2f # v1.14
+        uses: blue-build/github-action@141f3f31c0f717d697be0bde0ae1660400ffd8e7 # v1.14
         with:
           recipe: index.yml
           cosign_private_key: ${{ secrets.SIGNING_SECRET }}
