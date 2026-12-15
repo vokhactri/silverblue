@@ -61,6 +61,10 @@ modules:
         - gnome-tour
         - yelp
 
+  - type: bling
+    install:
+      - dconf-update-service
+
   - type: files
     files:
       - source: greenboot
