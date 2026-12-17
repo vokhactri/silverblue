@@ -29,12 +29,13 @@ modules:
       packages:
         - zsh
         - chezmoi
-        - liberation-fonts
-        - xdg-utils
-        - gtk4-layer-shell
-        - oniguruma
-        - ncurses-term
-        - nautilus-python
+        # Fedora deps of the Terra packages below (repo: terra enables only Terra)
+        - liberation-fonts # helium
+        - xdg-utils # helium
+        - gtk4-layer-shell # ghostty
+        - oniguruma # ghostty
+        - ncurses-term # ghostty
+        - nautilus-python # ghostty-nautilus
         - breeze-cursor-theme
         - gnome-tweaks
         - greenboot
@@ -45,6 +46,7 @@ modules:
         - gnome-shell-extension-just-perfection
         - fcitx5-autostart
         - fcitx5-lotus
+        # netbird-ui dep; netbird.sh installs netbird with noscripts
         - webkitgtk6.0
         - repo: terra
           packages:
@@ -66,8 +68,11 @@ modules:
         - htop
         - nvtop
         - malcontent-control
+        - distrobox
+        - ibus-unikey
+        # not ibus-mozc: it auto-removes qt5-qtbase, whose %postun fails here
 
-  # no weak deps: skips distrobox
+  # no weak deps: keeps distrobox out
   - type: dnf
     repos:
       cleanup: true
@@ -77,10 +82,6 @@ modules:
       install-weak-deps: false
       packages:
         - uupd
-
-  - type: bling
-    install:
-      - dconf-update-service
 
   - type: files
     files:
@@ -118,11 +119,15 @@ modules:
         - greenboot-set-rollback-trigger.service
         - netbird.service
         - uupd.timer
+      # uupd updates the system and flatpaks
       disabled:
         - rpm-ostreed-automatic.timer
+        - flatpak-system-update.timer
     user:
       enabled:
         - chezmoi-init.service
+      disabled:
+        - flatpak-user-update.timer
 
   - type: kargs
     kargs:
