@@ -63,6 +63,7 @@ modules:
         - gnome-software
         - gnome-tour
         - yelp
+        - gnome-system-monitor # replaced by Mission Center (flatpak.yml)
         - htop
         - nvtop
         - malcontent-control

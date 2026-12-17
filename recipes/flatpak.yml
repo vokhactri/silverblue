@@ -17,6 +17,7 @@ configurations:
       - org.gnome.TextEditor
       - org.gnome.FileRoller
       - ca.desrt.dconf-editor
+      - io.missioncenter.MissionCenter
       - io.github.celluloid_player.Celluloid
       - it.mijorus.gearlever
       - be.alexandervanhee.gradia
