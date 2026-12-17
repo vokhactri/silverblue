@@ -40,6 +40,9 @@ modules:
         - greenboot
         - greenboot-default-health-checks
         - gnome-shell-extension-appindicator
+        - gnome-shell-extension-dash-to-dock
+        - gnome-shell-extension-blur-my-shell
+        - gnome-shell-extension-just-perfection
         - fcitx5-autostart
         - fcitx5-lotus
         - webkitgtk6.0

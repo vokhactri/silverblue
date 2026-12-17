@@ -109,4 +109,4 @@ icon-saturation=0.0
 icon-size=22
 
 [org.gnome.shell]
-enabled-extensions=['appindicatorsupport@rgcjonas.gmail.com', 'gradia-integration@alexandervanhee.github.io', 'bazaar-integration@kolunmi.github.io']
+enabled-extensions=['appindicatorsupport@rgcjonas.gmail.com', 'gradia-integration@alexandervanhee.github.io', 'bazaar-integration@kolunmi.github.io', 'dash-to-dock@micxgx.gmail.com', 'blur-my-shell@aunetx', 'just-perfection-desktop@just-perfection']
