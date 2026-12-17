@@ -60,6 +60,9 @@ modules:
         - gnome-software
         - gnome-tour
         - yelp
+        - htop
+        - nvtop
+        - malcontent-control
 
   # no weak deps: skips distrobox
   - type: dnf
