@@ -60,6 +60,11 @@ modules:
         - zram-generator
         - zram-generator-defaults
         - gnome-classic-session
+        # classic-session extensions the base still ships, all disabled
+        - gnome-shell-extension-apps-menu
+        - gnome-shell-extension-launch-new-instance
+        - gnome-shell-extension-places-menu
+        - gnome-shell-extension-window-list
         - gnome-software
         - gnome-tour
         - yelp
