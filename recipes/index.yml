@@ -78,6 +78,13 @@ modules:
         - distrobox
         - ibus-unikey
         # not ibus-mozc: it auto-removes qt5-qtbase, whose %postun fails here
+        # Intel video acceleration and power daemon, unused on AMD hardware
+        - libva-intel-media-driver
+        - intel-gmmlib # libva-intel-media-driver
+        - intel-mediasdk
+        - intel-vpl-gpu-rt
+        - intel-vaapi-driver
+        - intel-lpmd
 
   # no weak deps: keeps distrobox out
   - type: dnf
