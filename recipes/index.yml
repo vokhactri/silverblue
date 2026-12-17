@@ -70,7 +70,7 @@ modules:
         - malcontent-control
         - distrobox
         - ibus-unikey
-        - ibus-mozc
+        # not ibus-mozc: it auto-removes qt5-qtbase, whose %postun fails here
 
   # no weak deps: keeps distrobox out
   - type: dnf
