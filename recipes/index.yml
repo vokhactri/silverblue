@@ -56,8 +56,6 @@ modules:
             - jetbrainsmono-nerd-fonts
     remove:
       packages:
-        - firefox
-        - firefox-langpacks
         - ptyxis
         - zram-generator
         - zram-generator-defaults
