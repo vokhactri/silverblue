@@ -24,3 +24,4 @@ configurations:
       - org.jellyfin.JellyfinDesktop
       - io.github.kolunmi.Bazaar
       - com.google.Chrome
+      - org.telegram.desktop
