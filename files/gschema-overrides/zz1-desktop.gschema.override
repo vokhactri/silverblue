@@ -59,16 +59,16 @@ clock-show-date=true
 clock-show-seconds=false
 clock-show-weekday=false
 color-scheme='prefer-dark'
-cursor-theme='breeze_cursors'
-document-font-name='Adwaita Sans 11'
+cursor-theme='Breeze_Light'
+document-font-name='Adwaita Sans 12'
 enable-hot-corners=false
 font-antialiasing='rgba'
 font-hinting='slight'
-font-name='Adwaita Sans 11'
+font-name='Adwaita Sans 12'
 font-rgba-order='rgb'
 gtk-key-theme='Default'
 gtk-theme='adw-gtk3-dark'
-monospace-font-name='JetBrainsMono Nerd Font Mono 11'
+monospace-font-name='JetBrainsMono Nerd Font Mono 12'
 overlay-scrolling=true
 scaling-factor=uint32 1
 show-battery-percentage=true
@@ -109,4 +109,5 @@ icon-saturation=0.0
 icon-size=22
 
 [org.gnome.shell]
+always-show-log-out=true
 enabled-extensions=['appindicatorsupport@rgcjonas.gmail.com', 'gradia-integration@alexandervanhee.github.io', 'bazaar-integration@kolunmi.github.io', 'dash-to-dock@micxgx.gmail.com', 'blur-my-shell@aunetx', 'just-perfection-desktop@just-perfection']
