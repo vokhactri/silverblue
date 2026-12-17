@@ -36,6 +36,7 @@ modules:
         - oniguruma # ghostty
         - ncurses-term # ghostty
         - nautilus-python # ghostty-nautilus
+        - protobuf # scx-scheds
         - breeze-cursor-theme
         - gnome-tweaks
         - greenboot
@@ -54,6 +55,8 @@ modules:
             - ghostty
             - ghostty-nautilus
             - jetbrainsmono-nerd-fonts
+            - scx-scheds
+            - scx-tools # scx_loader
     remove:
       packages:
         - ptyxis
@@ -122,6 +125,7 @@ modules:
         - greenboot-healthcheck.service
         - greenboot-set-rollback-trigger.service
         - netbird.service
+        - scx_loader.service
         - uupd.timer
       # uupd updates the system and flatpaks
       disabled:

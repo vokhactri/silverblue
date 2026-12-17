@@ -1,0 +1,5 @@
+# Read by scx_loader.service, which starts this sched_ext scheduler on boot.
+# scx_lavd favours interactive latency, which suits a desktop; in Auto mode
+# it picks its own power/performance mode. Switch at runtime with scxctl.
+default_sched = "scx_lavd"
+default_mode = "Auto"
