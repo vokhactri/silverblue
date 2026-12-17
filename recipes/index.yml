@@ -118,7 +118,6 @@ modules:
       enabled:
         - fcitx5-lotus-server-enable.service
         - setup-swap.service
-        - setup-swap-ext4.service
         - greenboot-healthcheck.service
         - greenboot-set-rollback-trigger.service
         - netbird.service
