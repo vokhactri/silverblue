@@ -1,0 +1,12 @@
+[Unit]
+Description=Show the GRUB menu at full resolution
+ConditionPathIsDirectory=/boot/grub2
+RequiresMountsFor=/boot
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/grub-gfxterm-setup.sh
+
+[Install]
+WantedBy=multi-user.target
