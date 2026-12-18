@@ -113,6 +113,7 @@ modules:
     scripts:
       - gnome-extensions.sh
       - netbird.sh
+      - t3code.sh
 
   - type: gschema-overrides
     include:
