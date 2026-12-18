@@ -101,18 +101,11 @@ modules:
     files:
       - source: greenboot
         destination: /
-      # after dnf: overwrites uupd's own config
+      # after dnf: overwrites uupd's own config, which updates brew and distrobox
       - source: uupd
         destination: /
 
   - from-file: flatpak.yml
-
-  # uupd updates brew
-  - type: brew
-    brew-analytics: false
-    auto-update: false
-    auto-upgrade: false
-    nofile-limits: true
 
   - type: script
     scripts:

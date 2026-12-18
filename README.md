@@ -28,6 +28,15 @@ To rebase an existing atomic Fedora installation to the latest build:
 
 The `latest` tag will automatically point to the latest build. That build will still always use the Fedora version specified in `recipes/index.yml`, so you won't get accidentally updated to the next major version.
 
+## Removing Homebrew from older installs
+
+Older builds of this image set up Homebrew in `/var/home/linuxbrew`. The image no longer ships it, but rebasing doesn't touch `/var`, so the old prefix stays. While it's there, zsh still adds `brew` to `PATH`, and its old CLIs come before the ones chezmoi installs in `~/.local/bin`. After rebasing to a build without Homebrew, remove it once:
+
+```bash
+sudo rm -rf /var/home/linuxbrew /var/lib/homebrew /var/cache/homebrew /etc/.linuxbrew
+rm -rf ~/.cache/Homebrew
+```
+
 ## ISO
 
 If build on Fedora Atomic, you can generate an offline ISO with the instructions available [here](https://blue-build.org/how-to/generate-iso/#_top). These ISOs cannot unfortunately be distributed on GitHub for free due to large sizes, so for public projects something else has to be used for hosting.
