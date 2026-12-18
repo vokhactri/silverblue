@@ -122,6 +122,7 @@ modules:
         - fcitx5-lotus-server-enable.service
         - setup-swap.service
         - grub-gfxterm-setup.service
+        - gdm-monitors-sync.service
         - greenboot-healthcheck.service
         - greenboot-set-rollback-trigger.service
         - netbird.service
