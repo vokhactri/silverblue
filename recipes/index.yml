@@ -37,6 +37,7 @@ modules:
         - ncurses-term # ghostty
         - nautilus-python # ghostty-nautilus
         - protobuf # scx-scheds
+        - libXScrnSaver # t3code
         - breeze-cursor-theme
         - gnome-tweaks
         - greenboot
@@ -57,6 +58,7 @@ modules:
             - jetbrainsmono-nerd-fonts
             - scx-scheds
             - scx-tools # scx_loader
+            - t3code
     remove:
       packages:
         - ptyxis
