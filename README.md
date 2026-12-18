@@ -37,6 +37,12 @@ sudo rm -rf /var/home/linuxbrew /var/lib/homebrew /var/cache/homebrew /etc/.linu
 rm -rf ~/.cache/Homebrew
 ```
 
+Homebrew also installed T3 Code as an AppImage in `~/Applications`, with a launcher in `~/.local/share/applications` that hides the one the image ships. Remove both so the menu opens the image's T3 Code, then open it once so it points the `t3` command at the new install:
+
+```bash
+rm -f ~/Applications/"T3 Code.AppImage" ~/.local/share/applications/t3code.desktop
+```
+
 ## ISO
 
 If build on Fedora Atomic, you can generate an offline ISO with the instructions available [here](https://blue-build.org/how-to/generate-iso/#_top). These ISOs cannot unfortunately be distributed on GitHub for free due to large sizes, so for public projects something else has to be used for hosting.
