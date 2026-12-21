@@ -115,6 +115,13 @@ modules:
       - netbird.sh
       - t3code.sh
 
+  # from extensions.gnome.org, latest release for the image's GNOME version
+  - type: gnome-extensions
+    install:
+      - 4269 # Alphabetical App Grid
+      - 8834 # Copyous
+      - 3956 # GNOME Fuzzy App Search
+
   - type: gschema-overrides
     include:
       - zz1-desktop.gschema.override
