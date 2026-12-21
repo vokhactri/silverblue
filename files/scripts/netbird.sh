@@ -9,5 +9,3 @@ dnf5 -y install --setopt=tsflags=noscripts \
     --setopt=netbird.repo_gpgcheck=1 \
     --setopt=netbird.gpgkey=https://pkgs.netbird.io/yum/repodata/repomd.xml.key \
     netbird netbird-ui
-
-chmod 0600 /etc/sysconfig/netbird
