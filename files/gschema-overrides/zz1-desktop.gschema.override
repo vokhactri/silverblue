@@ -108,6 +108,31 @@ icon-opacity=240
 icon-saturation=0.0
 icon-size=22
 
+[org.gnome.shell.extensions.copyous]
+auto-hide-search=true
+clipboard-history='keep-all'
+clipboard-orientation='vertical'
+clipboard-position-horizontal='top'
+clipboard-position-vertical='fill'
+clipboard-size=500
+database-backend='json'
+disable-hljs-dialog=true
+dynamic-item-height=true
+header-controls-visibility='visible-on-hover'
+item-height=100
+item-width=300
+open-clipboard-dialog-shortcut=['<Shift><Alt>v']
+show-at-cursor=true
+show-at-pointer=true
+show-header=false
+swap-copy-shortcut=true
+
+[org.gnome.shell.extensions.copyous.file-item]
+file-preview-visibility='file-info'
+
+[org.gnome.shell.extensions.copyous.link-item]
+link-preview-orientation='horizontal'
+
 [org.gnome.shell.extensions.dash-to-dock]
 disable-overview-on-startup=true
 
