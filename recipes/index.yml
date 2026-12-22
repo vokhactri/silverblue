@@ -114,6 +114,7 @@ modules:
 
   - type: script
     scripts:
+      - copyous.sh
       - gnome-extensions.sh
       - netbird.sh
       - t3code.sh
@@ -122,7 +123,6 @@ modules:
   - type: gnome-extensions
     install:
       - 4269 # Alphabetical App Grid
-      - 8834 # Copyous
       - 3956 # GNOME Fuzzy App Search
 
   - type: gschema-overrides
