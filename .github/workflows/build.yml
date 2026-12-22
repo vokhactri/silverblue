@@ -145,7 +145,7 @@ jobs:
           COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
           COSIGN_PASSWORD: ""
           REGISTRY_TOKEN: ${{ github.token }}
-        run: bash .github/scripts/sign-image.sh
+        run: bash .github/scripts/sign-image.sh promote
 
       - name: Report result
         id: done
@@ -178,6 +178,7 @@ jobs:
         with:
           recipe: index.yml
           cosign_private_key: ""
+          registry_token: ${{ github.token }}
           pr_event_number: ${{ github.event.number }}
           maximize_build_space: true
           squash: true
@@ -197,7 +198,7 @@ jobs:
           COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
           COSIGN_PASSWORD: ""
           REGISTRY_TOKEN: ${{ github.token }}
-        run: bash .github/scripts/sign-image.sh
+        run: bash .github/scripts/sign-image.sh build
 
       # record which tree the PR image was built from, so the push to main
       # after the merge can reuse it
