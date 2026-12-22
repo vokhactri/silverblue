@@ -15,12 +15,12 @@ else
 fi
 tags+=("${GITHUB_SHA::7}-${version}")
 
-if [[ $1 == build ]]; then
-  work="${RUNNER_TEMP}/chunkah"
+work="${RUNNER_TEMP}/chunkah"
+if [[ $1 == chunkah ]]; then
   # With squash enabled and push disabled, the action leaves the
   # platform image in Podman. Only Chunkah's OCI layout goes to GHCR.
-  echo "Starting Chunkah"
-  env -u REGISTRY_TOKEN bash .github/scripts/chunkah.sh "${image}:${tags[0]}_linux_amd64" "${work}"
+  exec bash .github/scripts/chunkah.sh "${image}:${tags[0]}_linux_amd64" "${work}"
+elif [[ $1 == build ]]; then
   echo "Uploading OCI index and layers to ${image}:${tags[0]}"
   skopeo copy --all --preserve-digests --retry-times 2 \
     --dest-creds "${GITHUB_ACTOR}:${REGISTRY_TOKEN}" --digestfile "${work}/digest" \

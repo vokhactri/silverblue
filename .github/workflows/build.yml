@@ -184,7 +184,15 @@ jobs:
           squash: true
           push: false
 
-      - name: Run Chunkah and publish OCI image
+      - name: Pull Chunkah
+        run: podman pull --retry 5 quay.io/coreos/chunkah:latest
+
+      - name: Run Chunkah
+        env:
+          PR_NUMBER: ${{ github.event.number }}
+        run: bash .github/scripts/publish-image.sh chunkah
+
+      - name: Publish OCI image
         id: publish
         env:
           PR_NUMBER: ${{ github.event.number }}

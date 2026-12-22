@@ -6,7 +6,6 @@ work=$2
 oci="${work}/oci"
 mkdir -p "${work}"
 podman image inspect "${raw}" > "${work}/config.json"
-podman pull quay.io/coreos/chunkah:latest
 podman run --rm --pull=never \
   --mount="type=image,src=${raw},destination=/chunkah" \
   --volume "${work}:${work}:Z" quay.io/coreos/chunkah:latest build \
