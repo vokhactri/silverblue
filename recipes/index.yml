@@ -106,6 +106,9 @@ modules:
       # after dnf: overwrites uupd's own config, which updates brew and distrobox
       - source: uupd
         destination: /
+      # after dnf: overwrites fcitx5-autostart's file, which sets GTK_IM_MODULE
+      - source: fcitx5
+        destination: /
 
   - from-file: flatpak.yml
 
