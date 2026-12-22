@@ -21,6 +21,43 @@ concurrency:
 env:
   RECIPE: recipes/index.yml
 jobs:
+  # Catch script, workflow and recipe mistakes before the long image build
+  # starts. Every step runs so one push shows all problems.
+  check:
+    name: Fast Check
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run ShellCheck
+        run: |
+          set -euo pipefail
+          # some scripts have no .sh extension, so look for a shell shebang too
+          {
+            git ls-files -z '*.sh'
+            git grep -lzE '^#!.*[/ ](ba)?sh$' -- files
+          } | sort -zu | xargs -0 shellcheck
+
+      - name: Run actionlint
+        if: ${{ !cancelled() }}
+        uses: docker://rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+
+      - name: Validate recipe
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          # same CLI image as blue-build/github-action
+          docker create --name bluebuild-installer ghcr.io/blue-build/cli:v0.9-installer
+          docker cp bluebuild-installer:/out/bluebuild "${RUNNER_TEMP}/bluebuild"
+          docker rm bluebuild-installer
+          "${RUNNER_TEMP}/bluebuild" validate "${RECIPE}"
+
   # On a push to main, look for the merged PR's image. If a successful PR build
   # produced it from the same tree as the new main commit, give that image the
   # release tags and sign it instead of building the same thing again.
@@ -120,7 +157,7 @@ jobs:
 
   bluebuild:
     name: Build Custom Image
-    needs: promote
+    needs: [check, promote]
     # runs when promote is skipped (not a push), finds nothing to reuse, or fails
     if: ${{ !cancelled() && needs.promote.outputs.promoted != 'true' }}
     runs-on: ubuntu-latest
@@ -129,6 +166,14 @@ jobs:
       packages: write
       id-token: write
     steps:
+      # fail here instead of skipping the job: GitHub counts a skipped required
+      # check as passed, which would let a broken PR merge
+      - name: Require fast check
+        if: github.event_name == 'pull_request' && needs.check.result != 'success'
+        run: |
+          echo "::error::Fast Check did not pass, so the image was not built."
+          exit 1
+
       # the build is fully handled by the reusable github action
       - name: Build Custom Image
         uses: blue-build/github-action@141f3f31c0f717d697be0bde0ae1660400ffd8e7 # v1.14

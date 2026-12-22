@@ -1,0 +1,5 @@
+# Info-level notes about idioms the scripts use on purpose.
+# "[ a ] && [ b ] || continue"
+disable=SC2015
+# "$VAR" in single quotes, expanded later by the inner shell
+disable=SC2016
