@@ -8,7 +8,9 @@ on:
     # PR branches are built by the pull_request event, so only main needs a push build
     branches:
       - main
-    paths-ignore: # don't rebuild if only documentation has changed
+    # don't rebuild if only documentation has changed
+    # keep in sync with the "Look for image changes" step, which does this for PRs
+    paths-ignore:
       - "**.md"
       - ".github/workflows/cleanup-old-images.yml"
 
@@ -29,11 +31,14 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    outputs:
+      docs_only: ${{ steps.changes.outputs.docs_only }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2 # the PR merge commit and its parents
 
       - name: Run ShellCheck
         run: |
@@ -57,6 +62,21 @@ jobs:
           docker cp bluebuild-installer:/out/bluebuild "${RUNNER_TEMP}/bluebuild"
           docker rm bluebuild-installer
           "${RUNNER_TEMP}/bluebuild" validate "${RECIPE}"
+
+      # Not paths-ignore on pull_request: that never reports the required
+      # "Build Custom Image" check, so the PR could not merge. Keep this step
+      # last: it only runs when the checks above pass.
+      - name: Look for image changes
+        id: changes
+        run: |
+          set -euo pipefail
+          # HEAD^1 is the base branch
+          if git diff --quiet HEAD^1 HEAD -- . \
+            ':(exclude,glob)**/*.md' \
+            ':(exclude).github/workflows/cleanup-old-images.yml'; then
+            echo "Only documentation changed, the image build will be skipped."
+            echo "docs_only=true" >> "${GITHUB_OUTPUT}"
+          fi
 
   # On a push to main, look for the merged PR's image. If a successful PR build
   # produced it from the same tree as the new main commit, give that image the
@@ -158,8 +178,9 @@ jobs:
   bluebuild:
     name: Build Custom Image
     needs: [check, promote]
-    # runs when promote is skipped (not a push), finds nothing to reuse, or fails
-    if: ${{ !cancelled() && needs.promote.outputs.promoted != 'true' }}
+    # runs when promote is skipped (not a push), finds nothing to reuse, or fails,
+    # unless a PR only changes documentation
+    if: ${{ !cancelled() && needs.promote.outputs.promoted != 'true' && needs.check.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
