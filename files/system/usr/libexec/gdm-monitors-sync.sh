@@ -26,14 +26,6 @@ org/gnome/desktop/peripherals/mouse/accel-profile
 org/gnome/desktop/peripherals/mouse/left-handed
 org/gnome/desktop/peripherals/mouse/natural-scroll
 org/gnome/desktop/peripherals/mouse/speed
-org/gnome/desktop/peripherals/touchpad/accel-profile
-org/gnome/desktop/peripherals/touchpad/click-method
-org/gnome/desktop/peripherals/touchpad/disable-while-typing
-org/gnome/desktop/peripherals/touchpad/left-handed
-org/gnome/desktop/peripherals/touchpad/natural-scroll
-org/gnome/desktop/peripherals/touchpad/speed
-org/gnome/desktop/peripherals/touchpad/tap-to-click
-org/gnome/desktop/peripherals/touchpad/two-finger-scrolling-enabled
 org/gnome/settings-daemon/plugins/color/night-light-enabled
 org/gnome/settings-daemon/plugins/color/night-light-schedule-automatic
 org/gnome/settings-daemon/plugins/color/night-light-schedule-from
