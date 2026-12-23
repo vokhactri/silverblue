@@ -148,6 +148,7 @@ modules:
     user:
       enabled:
         - chezmoi-init.service
+        - fontconfig-sync.service
       disabled:
         - flatpak-user-update.timer
 

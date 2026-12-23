@@ -1,0 +1,107 @@
+#!/usr/bin/python3 -I
+"""Makes fontconfig follow the fonts set in GNOME (gschema override or Tweaks).
+
+GNOME keeps its fonts, hinting and antialiasing in GSettings, which only some
+apps read. The others ask fontconfig and get the distro's or Flatpak runtime's
+defaults. This writes the GNOME settings to the user's fontconfig, now and on
+every change. The font size only reaches apps that don't ask for one themselves.
+It goes in ~/.config, not /etc/fonts, because Flatpak apps can only be given
+the user's file (xdg-config/fontconfig:ro, set in vokhactri/dotfiles).
+"""
+
+from pathlib import Path
+from typing import Final, Literal
+from xml.sax.saxutils import escape
+
+import gi
+
+gi.require_version("Pango", "1.0")
+from gi.repository import Gio, GLib, Pango
+
+CONFIG: Final = Path(
+    GLib.get_user_config_dir(), "fontconfig/conf.d/10-gnome-fonts.conf"
+)
+
+# "first": only when the app asks for the generic family itself. Fontconfig adds
+# sans-serif as a fallback to other names, so "any" would replace Arial too.
+# system-ui needs "any": Fedora's Cantarell rule puts itself in front of it.
+FAMILIES: Final[dict[str, dict[str, Literal["first", "any"]]]] = {
+    "font-name": {"sans-serif": "first", "ui-sans-serif": "first", "system-ui": "any"},
+    "monospace-font-name": {"monospace": "first", "ui-monospace": "first"},
+}
+
+RENDERING: Final = ("font-antialiasing", "font-hinting", "font-rgba-order")
+
+RULE: Final = """\
+  <match target="pattern">
+    <test name="family" qual="{qual}"><string>{generic}</string></test>
+    <edit name="family" mode="prepend_first" binding="strong"><string>{font}</string></edit>
+    <edit name="size" mode="append"><double>{size}</double></edit>
+  </match>
+"""
+
+# "assign": the defaults in /etc/fonts are already in the pattern at this point.
+RENDERING_RULE: Final = """\
+  <match target="pattern">
+    <edit name="antialias" mode="assign"><bool>{antialias}</bool></edit>
+    <edit name="hinting" mode="assign"><bool>{hinting}</bool></edit>
+    <edit name="hintstyle" mode="assign"><const>hint{hintstyle}</const></edit>
+    <edit name="rgba" mode="assign"><const>{rgba}</const></edit>
+  </match>
+"""
+
+
+def render_rendering(settings: Gio.Settings) -> str:
+    antialiasing = settings.get_string("font-antialiasing")
+    hinting = settings.get_string("font-hinting")
+    order = settings.get_string("font-rgba-order")
+    if antialiasing != "rgba":
+        order = "none"
+    elif order == "rgba":  # GNOME's "unspecified"; fontconfig has no such order
+        order = "rgb"
+    return RENDERING_RULE.format(
+        antialias=str(antialiasing != "none").lower(),
+        hinting=str(hinting != "none").lower(),
+        hintstyle=hinting,
+        rgba=order,
+    )
+
+
+def render(settings: Gio.Settings) -> str:
+    rules = render_rendering(settings)
+    for key, generics in FAMILIES.items():
+        # "Adwaita Sans Bold 12" -> "Adwaita Sans", 12
+        desc = Pango.FontDescription.from_string(settings.get_string(key))
+        font = desc.get_family()
+        size = desc.get_size() / Pango.SCALE or 12  # 12 is fontconfig's default
+        if not font:
+            continue
+        for generic, qual in generics.items():
+            rules += RULE.format(
+                qual=qual, generic=generic, font=escape(font), size=size
+            )
+    return (
+        '<?xml version="1.0"?>\n'
+        '<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">\n'
+        "<!-- Written by fontconfig-sync.service. Change the fonts in Tweaks instead. -->\n"
+        f"<fontconfig>\n{rules}</fontconfig>\n"
+    )
+
+
+def sync(settings: Gio.Settings, _key: str | None = None) -> None:
+    config = render(settings)
+    # Leave an up-to-date file alone at login, so apps don't reload their fonts.
+    if CONFIG.is_file() and CONFIG.read_text() == config:
+        return
+    CONFIG.parent.mkdir(parents=True, exist_ok=True)
+    tmp = CONFIG.with_suffix(".tmp")
+    tmp.write_text(config)
+    tmp.replace(CONFIG)
+    print(f"Wrote {CONFIG}", flush=True)
+
+
+settings = Gio.Settings.new("org.gnome.desktop.interface")
+for key in (*FAMILIES, *RENDERING):
+    settings.connect(f"changed::{key}", sync)
+sync(settings)
+GLib.MainLoop().run()
