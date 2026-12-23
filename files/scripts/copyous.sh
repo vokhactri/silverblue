@@ -3,8 +3,8 @@ set -euo pipefail
 
 # Copyous fork that opens at the text cursor in XWayland and Electron apps.
 # Go back to extensions.gnome.org (ID 8834) once upstream has the fix.
-version=2.1.3-caret.1
-sha256=b5473f564ac97470e7a5c03ce8caef37a2f86776337b974d60355bed03e93f66
+version=2.1.3-caret.2
+sha256=ba14514abaf287c1d5075cb3c58c3bdb9ab0ed052d014d2696bccc904986c353
 
 uuid=copyous@boerdereinar.dev
 ext_dir="/usr/share/gnome-shell/extensions/${uuid}"
