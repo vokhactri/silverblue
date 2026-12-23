@@ -1,5 +1,5 @@
 [Unit]
-Description=Use the desktop's display settings on the login screen
+Description=Use the desktop's display and GNOME settings on the login screen
 RequiresMountsFor=/var
 Before=display-manager.service
 
