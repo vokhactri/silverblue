@@ -1,6 +1,8 @@
 [Unit]
 Description=Apply vokhactri/dotfiles with chezmoi on first login
 Documentation=https://github.com/vokhactri/dotfiles
+# Skip GDM greeter users: their UIDs are dynamic and not covered by ConditionUser=!@system
+ConditionPathIsDirectory=/var/home/%u
 ConditionPathExists=!%h/.local/share/chezmoi
 
 [Service]
