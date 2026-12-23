@@ -73,7 +73,6 @@
   color: #DDDDDD;
   background-color: #3D3D3D;
 }
-.login-dialog-button.next-button,
 .login-dialog-button.a11y-button,
 .login-dialog-button.cancel-button,
 .login-dialog-button.switch-user-button,
@@ -82,7 +81,6 @@
   color: #E6E6E6;
   background-color: #333333;
 }
-.login-dialog-button.next-button:focus,
 .login-dialog-button.a11y-button:focus,
 .login-dialog-button.cancel-button:focus,
 .login-dialog-button.switch-user-button:focus,
@@ -92,8 +90,6 @@
   background-color: #333333;
   box-shadow: inset 0 0 0 2px #1C638E !important;
 }
-.login-dialog-button.next-button:hover,
-.login-dialog-button.next-button:active,
 .login-dialog-button.a11y-button:hover,
 .login-dialog-button.a11y-button:active,
 .login-dialog-button.a11y-button:checked,
@@ -109,6 +105,23 @@
 .login-dialog-button.login-dialog-session-list-button:checked {
   color: #E6E6E6;
   background-color: #464646;
+}
+
+/* Submit arrow inside the password entry (stays transparent, no pill behind it) */
+.login-dialog-button.next-button,
+.login-dialog-button.next-button:focus {
+  color: #DDDDDD;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+.login-dialog-button.next-button:hover,
+.login-dialog-button.next-button:active {
+  color: #FFFFFF;
+  background-color: transparent !important;
+}
+.login-dialog-button.next-button:insensitive {
+  color: #9A9A9A;
+  background-color: transparent !important;
 }
 
 /* Password entry (card, input, placeholder, focus) */
