@@ -106,7 +106,7 @@ icon-brightness=0.0
 icon-contrast=0.0
 icon-opacity=240
 icon-saturation=0.0
-icon-size=22
+icon-size=18
 
 [org.gnome.shell.extensions.copyous]
 auto-hide-search=true
