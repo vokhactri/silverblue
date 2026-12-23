@@ -138,4 +138,4 @@ disable-overview-on-startup=true
 
 [org.gnome.shell]
 always-show-log-out=true
-enabled-extensions=['appindicatorsupport@rgcjonas.gmail.com', 'gradia-integration@alexandervanhee.github.io', 'bazaar-integration@kolunmi.github.io', 'dash-to-dock@micxgx.gmail.com', 'blur-my-shell@aunetx', 'just-perfection-desktop@just-perfection', 'AlphabeticalAppGrid@stuarthayhurst', 'copyous@boerdereinar.dev', 'gnome-fuzzy-app-search@gnome-shell-extensions.Czarlie.gitlab.com']
+enabled-extensions=['appindicatorsupport@rgcjonas.gmail.com', 'gradia-integration@alexandervanhee.github.io', 'bazaar-integration@kolunmi.github.io', 'dash-to-dock@micxgx.gmail.com', 'blur-my-shell@aunetx', 'just-perfection-desktop@just-perfection', 'AlphabeticalAppGrid@stuarthayhurst', 'copyous@boerdereinar.dev', 'gnome-fuzzy-app-search@gnome-shell-extensions.Czarlie.gitlab.com', 'greeter-theme@vokhactri.github.io']
