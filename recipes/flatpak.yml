@@ -2,7 +2,9 @@
 type: default-flatpaks
 configurations:
   - scope: system
-    notify: true
+    # system-flatpak-setup.timer runs 30s after every boot (while still on GDM)
+    # and notify-send targets the first loginctl session, which is gdm-greeter.
+    notify: false
     install:
       - com.github.tchx84.Flatseal
       - com.mattjakeman.ExtensionManager
