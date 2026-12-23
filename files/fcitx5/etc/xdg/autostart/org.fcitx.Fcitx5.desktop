@@ -1,0 +1,20 @@
+# Replaces fcitx5-autostart's file so Fcitx5 does not inherit DISPLAY=:0 at
+# login, wake XWayland early, and collide with 20-fcitx-x11 opening
+# GNOME_SETUP_DISPLAY (unix:/tmp/.X11-unix/X1) on the same XWayland server.
+[Desktop Entry]
+Name=Fcitx 5
+GenericName=Input Method
+Comment=Start Input Method
+Exec=/usr/bin/env -u DISPLAY /usr/bin/fcitx5
+Icon=fcitx
+NoDisplay=true
+Terminal=false
+Type=Application
+Categories=System;Utility;
+StartupNotify=false
+X-GNOME-AutoRestart=false
+X-GNOME-Autostart-Notify=false
+X-KDE-autostart-after=panel
+X-KDE-StartupNotify=false
+X-KDE-Wayland-VirtualKeyboard=true
+X-KDE-Wayland-Interfaces=org_kde_plasma_window_management
