@@ -158,5 +158,7 @@ modules:
       - zswap.shrinker_enabled=1
       - zswap.max_pool_percent=15
       - zswap.compressor=lz4
+      # Avoid mid-boot blackout when Plymouth starts on simpledrm before amdgpu takes over.
+      - plymouth.use-simpledrm=0
 
   - type: signing # sets up the policy & signing files for signed images
