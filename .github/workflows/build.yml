@@ -84,7 +84,7 @@ jobs:
   promote:
     name: Promote PR Image
     if: github.event_name == 'push'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     permissions:
       contents: read
       actions: read

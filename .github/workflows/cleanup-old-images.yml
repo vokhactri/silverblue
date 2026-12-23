@@ -8,7 +8,7 @@ concurrency:
 jobs:
   cleanup:
     name: Delete images older than 90 days
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     permissions:
       packages: write
     steps:
