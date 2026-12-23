@@ -51,16 +51,16 @@ newest_user() {
     getent passwd | {
         found=
         newest=0
-        while IFS=: read -r _ _ uid gid _ home _; do
-            [ "$uid" -ge 1000 ] && [ "$uid" -lt 60000 ] || continue
-            f="$home/$1"
+        while IFS=: read -r _ _ u g _ h _; do
+            [ "$u" -ge 1000 ] && [ "$u" -lt 60000 ] || continue
+            f="$h/$1"
             # Only a regular file the user owns: a link could expose another file.
             [ -f "$f" ] && [ ! -L "$f" ] || continue
-            [ "$(stat -c %u "$f")" = "$uid" ] || continue
+            [ "$(stat -c %u "$f")" = "$u" ] || continue
             mtime="$(stat -c %Y "$f")"
             if [ "$mtime" -gt "$newest" ]; then
                 newest="$mtime"
-                found="$uid:$gid:$home"
+                found="$u:$g:$h"
             fi
         done
         echo "$found"
