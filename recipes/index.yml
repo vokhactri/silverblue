@@ -160,5 +160,7 @@ modules:
       - zswap.compressor=lz4
       # Avoid mid-boot blackout when Plymouth starts on simpledrm before amdgpu takes over.
       - plymouth.use-simpledrm=0
+      # Match DP-1's 150 Hz desktop mode at boot to avoid the Plymouth-to-GDM modeset blackout.
+      - video=DP-1:3840x2160@150
 
   - type: signing # sets up the policy & signing files for signed images
