@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Launch Xwayland on startup of wayland session
+Hidden=true
+NoDisplay=true
