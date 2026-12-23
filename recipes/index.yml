@@ -106,7 +106,7 @@ modules:
       # after dnf: overwrites uupd's own config, which updates brew and distrobox
       - source: uupd
         destination: /
-      # after dnf: overwrites fcitx5-autostart's file, which sets GTK_IM_MODULE
+      # after dnf: overwrites fcitx5-autostart's profile/autostart files and ibus's XWayland hook
       - source: fcitx5
         destination: /
 

@@ -1,0 +1,4 @@
+#!/usr/bin/sh
+# Replaces ibus's XWayland hook so gsd-xsettings does not spawn ibus-x11 when
+# Fcitx5 is the active input method.
+exit 0
