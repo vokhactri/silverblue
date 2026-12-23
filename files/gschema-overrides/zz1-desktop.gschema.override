@@ -72,7 +72,7 @@ monospace-font-name='JetBrainsMono Nerd Font Mono 12'
 overlay-scrolling=true
 scaling-factor=uint32 1
 show-battery-percentage=true
-text-scaling-factor=1.2
+text-scaling-factor=1.0
 
 [org.gnome.desktop.input-sources]
 current=uint32 0
