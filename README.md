@@ -1,6 +1,6 @@
 # silverblue &nbsp; [![bluebuild build badge](https://github.com/vokhactri/silverblue/actions/workflows/build.yml/badge.svg)](https://github.com/vokhactri/silverblue/actions/workflows/build.yml)
 
-Personal Fedora Silverblue (GNOME) image built with [BlueBuild](https://blue-build.org), based on `ghcr.io/ublue-os/silverblue-main:45`.
+Personal, opinionated Fedora Silverblue (GNOME) image built with [BlueBuild](https://blue-build.org), based on `ghcr.io/ublue-os/silverblue-main:45`.
 
 ## Installation
 
