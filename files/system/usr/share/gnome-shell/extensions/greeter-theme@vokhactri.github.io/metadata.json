@@ -1,0 +1,8 @@
+{
+  "uuid": "greeter-theme@vokhactri.github.io",
+  "name": "Greeter Theme",
+  "description": "Gives the GDM login screen the desktop's colors and a smaller avatar. Runs only on the login screen.",
+  "url": "https://github.com/vokhactri/silverblue",
+  "session-modes": ["gdm"],
+  "shell-version": ["51", "52", "53", "54", "55"]
+}
