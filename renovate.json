@@ -13,10 +13,18 @@
     },
     {
       "customType": "regex",
-      "description": "BlueBuild CLI image used by the build workflow.",
+      "description": "Container images used by the build workflow.",
       "managerFilePatterns": ["/^\\.github/workflows/.+\\.ya?ml$/"],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*\\w+: [^\\s:]+:(?<currentValue>[^\\s@]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?"
+      ]
+    },
+    {
+      "customType": "regex",
+      "description": "Commits of the GNOME Shell extensions built from source.",
+      "managerFilePatterns": ["/^files/scripts/.+\\.sh$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>git-refs) branch=(?<currentValue>\\S+)\\n\\w+ \"(?<packageName>https://github\\.com/(?<depName>[^\"]+?)(?:\\.git)?)\" \\\\\\n\\s*\"(?<currentDigest>[a-f0-9]{40})\""
       ]
     }
   ]

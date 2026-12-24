@@ -25,6 +25,8 @@ env:
   RECIPE: recipes/index.yml
   # renovate: datasource=docker depName=ghcr.io/blue-build/cli
   BLUEBUILD_IMAGE: ghcr.io/blue-build/cli:v0.9-installer
+  # renovate: datasource=docker depName=quay.io/coreos/chunkah
+  CHUNKAH_IMAGE: quay.io/coreos/chunkah:v0.7.1@sha256:71e593421c5de7dcc7c8c5c50e98d3bac572055a76f399f61a491d123c20a523
 jobs:
   # On a push to main, look for the merged PR's image. If a successful PR build
   # produced it from the same tree as the new main commit, give that image the
