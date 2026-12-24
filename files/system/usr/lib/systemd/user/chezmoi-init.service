@@ -3,12 +3,15 @@ Description=Apply vokhactri/dotfiles with chezmoi on first login
 Documentation=https://github.com/vokhactri/dotfiles
 # Skip GDM greeter users: their UIDs are dynamic and not covered by ConditionUser=!@system
 ConditionPathIsDirectory=/var/home/%u
-ConditionPathExists=!%h/.local/share/chezmoi
+# "|": at least one of these must hold. Run when there are no dotfiles yet or when
+# an earlier attempt did not finish. A finished setup is never applied again.
+ConditionPathExists=|!%h/.local/share/chezmoi
+ConditionPathExists=|%h/.local/state/chezmoi-init.pending
 
 [Service]
 Type=oneshot
 ExecStartPre=/usr/bin/nm-online -q -t 120
-ExecStart=/usr/bin/chezmoi init --apply --no-tty vokhactri/dotfiles
+ExecStart=/usr/libexec/chezmoi-init
 
 [Install]
 WantedBy=default.target

@@ -1,0 +1,25 @@
+#!/usr/bin/bash
+# Set up the dotfiles on first login. The marker is only removed when everything
+# succeeded; while it exists, chezmoi-init.service runs this again at login.
+set -euo pipefail
+
+repo=https://github.com/vokhactri/dotfiles.git
+source_dir="${HOME}/.local/share/chezmoi"
+pending="${HOME}/.local/state/chezmoi-init.pending"
+
+mkdir -p "${source_dir%/*}" "${pending%/*}"
+touch "${pending}"
+
+# Rename a finished clone into place: chezmoi takes any .git directory, even one
+# left by an interrupted clone, for a complete one.
+if [[ ! -e "${source_dir}/.git" ]]; then
+  rm -rf "${source_dir}.clone"
+  git clone --recurse-submodules "${repo}" "${source_dir}.clone"
+  mv -T "${source_dir}.clone" "${source_dir}"
+fi
+
+# On a retry, chezmoi asks before it overwrites a file that was edited after the
+# earlier attempt wrote it. Always answer "skip" to keep the edited file.
+chezmoi init --apply --no-tty < <(yes skip)
+
+rm "${pending}"
