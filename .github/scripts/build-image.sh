@@ -94,7 +94,7 @@ case $1 in
     printf '[engine]\nimage_parallel_copies = 16\n' > "${conf}/parallel.conf"
     {
       time podman pull --quiet --retry 5 "${start}"
-      time podman pull --quiet --retry 5 quay.io/coreos/chunkah:latest
+      time podman pull --quiet --retry 5 "${CHUNKAH_IMAGE}"
     } > "${work}/pull.log" 2>&1 &
     echo $! > "${work}/pull.pid"
     ;;

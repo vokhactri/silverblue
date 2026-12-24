@@ -9,7 +9,7 @@ mkdir -p "${work}"
 podman image inspect "${raw}" > "${work}/config.json"
 podman run --rm --pull=missing \
   --mount="type=image,src=${raw},destination=/chunkah" \
-  --volume "${work}:${work}:Z" quay.io/coreos/chunkah:latest build \
+  --volume "${work}:${work}:Z" "${CHUNKAH_IMAGE}" build \
   --compressed --compression-level 3 --config "${work}/config.json" --prune /sysroot/ --max-layers 128 \
   --label ostree.commit- --label ostree.final-diffid- \
   --tag "${raw}" --output "oci:${oci}"
