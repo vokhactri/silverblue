@@ -3,6 +3,6 @@
   "name": "No Startup Overview",
   "description": "Skips the GNOME Shell startup Overview animation so the search bar never flashes at login.",
   "url": "https://github.com/vokhactri/silverblue",
-  "session-modes": ["user", "unlock-dialog"],
+  "session-modes": ["user", "unlock-dialog", "initial-setup"],
   "shell-version": ["51", "52", "53", "54", "55"]
 }

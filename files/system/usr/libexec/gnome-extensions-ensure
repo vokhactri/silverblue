@@ -1,0 +1,47 @@
+#!/usr/bin/python3 -I
+"""Ensure image-shipped GNOME Shell extensions are enabled for existing users.
+
+zz1-desktop.gschema.override only sets the default for enabled-extensions, so
+an existing user with a saved list in dconf never picks up extensions added by
+a later image update. This runs before graphical-session-pre.target (ahead of
+org.gnome.Shell@user.service) and appends any missing required UUID unless the
+user explicitly disabled it.
+"""
+
+from pathlib import Path
+from typing import Final
+
+from gi.repository import Gio
+
+EXTENSIONS_DIR: Final = Path("/usr/share/gnome-shell/extensions")
+REQUIRED_EXTENSIONS: Final = (
+    "no-startup-overview@vokhactri.github.io",
+)
+
+
+def main() -> None:
+    settings = Gio.Settings.new("org.gnome.shell")
+    # Fresh installs read the gschema override default, which already includes them.
+    if settings.get_user_value("enabled-extensions") is None:
+        return
+
+    enabled = list(settings.get_strv("enabled-extensions"))
+    disabled = set(settings.get_strv("disabled-extensions"))
+
+    added: list[str] = []
+    for uuid in REQUIRED_EXTENSIONS:
+        if uuid in enabled or uuid in disabled:
+            continue
+        if not (EXTENSIONS_DIR / uuid).is_dir():
+            continue
+        enabled.append(uuid)
+        added.append(uuid)
+
+    if added:
+        settings.set_strv("enabled-extensions", enabled)
+        Gio.Settings.sync()
+        print(f"Enabled GNOME Shell extensions: {', '.join(added)}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

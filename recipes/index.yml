@@ -149,6 +149,7 @@ modules:
       enabled:
         - chezmoi-init.service
         - fontconfig-sync.service
+        - gnome-extensions-ensure.service
       disabled:
         - flatpak-user-update.timer
 
