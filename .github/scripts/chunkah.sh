@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 # Match BlueBuild 0.9.42's Podman/Chunkah options for this single-platform recipe.
+# Except gzip level 3: twice as fast as the default 6 for layers about 6% larger.
 set -euo pipefail
 raw=$1
 work=$2
 oci="${work}/oci"
 mkdir -p "${work}"
 podman image inspect "${raw}" > "${work}/config.json"
-podman run --rm --pull=never \
+podman run --rm --pull=missing \
   --mount="type=image,src=${raw},destination=/chunkah" \
   --volume "${work}:${work}:Z" quay.io/coreos/chunkah:latest build \
-  --compressed --config "${work}/config.json" --prune /sysroot/ --max-layers 128 \
+  --compressed --compression-level 3 --config "${work}/config.json" --prune /sysroot/ --max-layers 128 \
   --label ostree.commit- --label ostree.final-diffid- \
   --tag "${raw}" --output "oci:${oci}"
 
