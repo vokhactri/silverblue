@@ -73,10 +73,13 @@ case $1 in
       start="${image}:${packages_tag}"
 
       # Writing the image to disk is the slowest part of the build, so keep
-      # Podman's storage in memory. It needs about 10 GB. The whole recipe needs
-      # more, so it stays on disk.
-      memory=$(awk '/^MemAvailable:/ { print int($2 / 1048576) }' /proc/meminfo)
-      if (( memory >= 13 )); then
+      # Podman's storage in memory when it fits: 3.8 GB of layers unpack to about
+      # 11 GB, and the runner has 16. The whole recipe never fits.
+      memory=$(awk '/^MemAvailable:/ { print int($2 / 1000000) }' /proc/meminfo)
+      size=$(skopeo inspect --no-tags --retry-times 2 "docker://${start}" |
+        jq '[.LayersData[].Size] | add / 1000000 | floor')
+      echo "The image is ${size} MB, ${memory} GB of memory is available"
+      if (( memory >= 13 && size <= 4300 )); then
         storage="${HOME}/.local/share/containers/storage"
         mkdir -p "${storage}"
         sudo mount -t tmpfs -o "size=14G,mode=700,uid=$(id -u),gid=$(id -g)" tmpfs "${storage}"
