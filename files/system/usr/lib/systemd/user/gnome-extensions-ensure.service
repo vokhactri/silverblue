@@ -1,0 +1,12 @@
+[Unit]
+Description=Ensure image GNOME Shell extensions are enabled
+Before=graphical-session-pre.target
+# Skip GDM greeter users, like chezmoi-init.service and fontconfig-sync.service
+ConditionPathIsDirectory=/var/home/%u
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/gnome-extensions-ensure
+
+[Install]
+WantedBy=graphical-session-pre.target
