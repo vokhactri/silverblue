@@ -73,7 +73,7 @@ case $1 in
       start="${image}:${packages_tag}"
 
       # Writing the image to disk is the slowest part of the build, so keep
-      # Podman's storage in memory when it fits: 3.8 GB of layers unpack to about
+      # Podman's storage in memory when it fits: 3.9 GB of layers unpack to about
       # 11 GB, and the runner has 16. The whole recipe never fits.
       memory=$(awk '/^MemAvailable:/ { print int($2 / 1000000) }' /proc/meminfo)
       size=$(skopeo inspect --no-tags --retry-times 2 "docker://${start}" |
