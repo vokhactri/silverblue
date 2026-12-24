@@ -49,6 +49,8 @@ build() {
     rm "${work}/pull.pid"
   fi
   bluebuild build -v --squash "$1"
+  df -h "${HOME}/.local/share/containers/storage"
+  free -m
 }
 
 # Daily and manual builds install the packages again to get updates.
@@ -69,6 +71,16 @@ case $1 in
       (( time >= latest )); then
       recipe "${name}" "${image}" "${packages_tag}" "${time}" config.yml > "${final}"
       start="${image}:${packages_tag}"
+
+      # Writing the image to disk is the slowest part of the build, so keep
+      # Podman's storage in memory. It needs about 10 GB. The whole recipe needs
+      # more, so it stays on disk.
+      memory=$(awk '/^MemAvailable:/ { print int($2 / 1048576) }' /proc/meminfo)
+      if (( memory >= 13 )); then
+        storage="${HOME}/.local/share/containers/storage"
+        mkdir -p "${storage}"
+        sudo mount -t tmpfs -o "size=14G,mode=700,uid=$(id -u),gid=$(id -g)" tmpfs "${storage}"
+      fi
     fi
     echo "Building on ${start}"
 
