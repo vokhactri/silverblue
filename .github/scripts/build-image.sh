@@ -85,9 +85,10 @@ case $1 in
     ;;
   packages)
     time=$(cat "${work}/time")
-    recipe "${name}-packages" "${base}" "${version}" "${time}" "${package_files[@]}" > "${work}/packages.json"
+    recipe "${name}" "${base}" "${version}" "${time}" "${package_files[@]}" > "${work}/packages.json"
     build "${work}/packages.json"
-    built=$(podman images --filter "reference=${image}-packages" --format '{{.Repository}}:{{.Tag}}' | head -n 1)
+    # the only image with this name so far; the final build replaces it
+    built=$(podman images --filter "reference=${image}" --format '{{.Repository}}:{{.Tag}}' | head -n 1)
     # zstd: this image is only pulled by the builds and unpacks faster than gzip
     podman push --retry 3 --compression-format zstd --force-compression \
       --creds "${GITHUB_ACTOR}:${BB_PASSWORD}" "${built:?}" "docker://${image}:${packages_tag}"
