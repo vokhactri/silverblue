@@ -5,9 +5,11 @@ Wants=systemd-sysusers.service
 ConditionPathExists=/usr/lib/systemd/system/fcitx5-lotus-server@.service
 
 [Service]
+# No RemainAfterExit: every login starts it again (user@.service.d/10-fcitx5-lotus.conf).
 Type=oneshot
 ExecStart=/usr/libexec/fcitx5-lotus-enable-server
-RemainAfterExit=yes
+# Logins wait for this service, so don't let it hang them.
+TimeoutStartSec=30
 
 [Install]
 WantedBy=multi-user.target
