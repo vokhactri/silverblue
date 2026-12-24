@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=https://schema.blue-build.org/module-list-v1.json
+# Everything that runs after the packages are installed.
+modules:
+  - type: files
+    files:
+      - source: system
+        destination: / # copies files/system/* into the image's root folder /
+
+  - type: files
+    files:
+      - source: greenboot
+        destination: /
+      # overwrites uupd's own config, which updates brew and distrobox
+      - source: uupd
+        destination: /
+      # overwrites fcitx5-autostart's profile/autostart files and ibus's XWayland hook
+      - source: fcitx5
+        destination: /
+
+  - type: script
+    scripts:
+      - copyous.sh
+      - gnome-extensions.sh
+      - t3code.sh
+
+  # from extensions.gnome.org, latest release for the image's GNOME version
+  - type: gnome-extensions
+    install:
+      - 4269 # Alphabetical App Grid
+      - 3956 # GNOME Fuzzy App Search
+
+  - type: gschema-overrides
+    include:
+      - zz1-desktop.gschema.override
+
+  - type: systemd
+    system:
+      enabled:
+        - fcitx5-lotus-server-enable.service
+        - setup-swap.service
+        - grub-gfxterm-setup.service
+        - gdm-monitors-sync.service
+        - greenboot-healthcheck.service
+        - greenboot-set-rollback-trigger.service
+        - netbird.service
+        - scx_loader.service
+        - uupd.timer
+      # uupd updates the system and flatpaks
+      disabled:
+        - rpm-ostreed-automatic.timer
+        - flatpak-system-update.timer
+    user:
+      enabled:
+        - chezmoi-init.service
+        - fontconfig-sync.service
+        - gnome-extensions-ensure.service
+      disabled:
+        - flatpak-user-update.timer
+
+  - type: kargs
+    kargs:
+      - zswap.enabled=1
+      - zswap.shrinker_enabled=1
+      - zswap.max_pool_percent=15
+      - zswap.compressor=lz4
+      # Avoid mid-boot blackout when Plymouth starts on simpledrm before amdgpu takes over.
+      - plymouth.use-simpledrm=0
+      # Match DP-1's 150 Hz desktop mode at boot to avoid the Plymouth-to-GDM modeset blackout.
+      - video=DP-1:3840x2160@150
+
+  - type: signing # sets up the policy & signing files for signed images

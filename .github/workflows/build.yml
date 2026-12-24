@@ -29,7 +29,7 @@ jobs:
   # On a push to main, look for the merged PR's image. If a successful PR build
   # produced it from the same tree as the new main commit, give that image the
   # release tags and sign it instead of building the same thing again. An image
-  # older than latest is not reused: it would bring back outdated packages.
+  # whose packages are older than those in latest is not reused.
   promote:
     name: Promote PR Image
     if: github.event_name == 'push'
@@ -51,19 +51,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          # build time of an image, in seconds
-          created() {
-            local time
-            time=$(skopeo inspect --no-tags "docker://$1" |
-              jq -er '.Labels["org.opencontainers.image.created"]')
-            date -d "${time}" +%s
-          }
           tree=$(git rev-parse 'HEAD^{tree}')
           # no base check: a stacked PR keeps its parent branch as base when the stack merges into main
           pr=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/pulls" \
             --jq '[.[] | select(.merged_at != null)][0].number // empty')
           if [[ -z "${pr}" ]]; then
-            echo "No merged PR for ${GITHUB_SHA}, a full build will run."
+            echo "No merged PR for ${GITHUB_SHA}, a new build will run."
             exit 0
           fi
           head=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${pr}" --jq .head.sha)
@@ -76,10 +69,10 @@ jobs:
               echo "PR #${pr} run ${run} built tree ${tree}."
               image=$(jq -r .image "${dir}/pr-image.json")
               digest=$(jq -r .digest "${dir}/pr-image.json")
-              pr_created=$(created "${image}@${digest}")
-              latest_created=$(created "${image}:latest")
-              if (( pr_created < latest_created )); then
-                echo "That image is older than latest, a full build will run."
+              pr_time=$(bash .github/scripts/packages-time.sh "${image}@${digest}")
+              latest_time=$(bash .github/scripts/packages-time.sh "${image}:latest")
+              if (( pr_time < latest_time )); then
+                echo "Its packages are older than those in latest, a new build will run."
                 exit 0
               fi
               echo "image=${image}" >> "${GITHUB_OUTPUT}"
@@ -87,7 +80,7 @@ jobs:
               exit 0
             fi
           done
-          echo "No successful build of PR #${pr} matches tree ${tree}, a full build will run."
+          echo "No successful build of PR #${pr} matches tree ${tree}, a new build will run."
 
       - name: Tag image
         if: steps.find.outputs.digest != ''

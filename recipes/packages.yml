@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=https://schema.blue-build.org/module-list-v1.json
+# Everything that installs or removes packages. The daily build publishes these
+# modules and flatpak.yml as their own image, so other builds can start from it
+# (see .github/scripts/build-image.sh). Don't use files/system here: it is
+# copied later, in config.yml.
+modules:
+  - type: dnf
+    repos:
+      cleanup: true
+      files:
+        - terra.repo
+        - fcitx5-lotus.repo
+    install:
+      packages:
+        - zsh
+        - chezmoi
+        # Fedora deps of the Terra packages below (repo: terra enables only Terra)
+        - liberation-fonts # helium
+        - xdg-utils # helium
+        - gtk4-layer-shell # ghostty
+        - oniguruma # ghostty
+        - ncurses-term # ghostty
+        - nautilus-python # ghostty-nautilus
+        - protobuf # scx-scheds
+        - libXScrnSaver # t3code
+        - breeze-cursor-theme
+        - gnome-tweaks
+        - greenboot
+        - greenboot-default-health-checks
+        - gnome-shell-extension-appindicator
+        - gnome-shell-extension-dash-to-dock
+        - gnome-shell-extension-blur-my-shell
+        - gnome-shell-extension-just-perfection
+        - fcitx5-autostart
+        - fcitx5-lotus
+        # netbird-ui dep; netbird.sh installs netbird with noscripts
+        - webkitgtk6.0
+        - repo: terra
+          packages:
+            - helium-browser-bin
+            - ghostty
+            - ghostty-nautilus
+            - jetbrainsmono-nerd-fonts
+            - scx-scheds
+            - scx-tools # scx_loader
+            - t3code
+    remove:
+      packages:
+        - ptyxis
+        - zram-generator
+        - zram-generator-defaults
+        - gnome-classic-session
+        # classic-session extensions the base still ships, all disabled
+        - gnome-shell-extension-apps-menu
+        - gnome-shell-extension-launch-new-instance
+        - gnome-shell-extension-places-menu
+        - gnome-shell-extension-window-list
+        - gnome-software
+        - gnome-tour
+        - yelp
+        - gnome-system-monitor # replaced by Mission Center (flatpak.yml)
+        - htop
+        - nvtop
+        - malcontent-control
+        - distrobox
+        - ibus-unikey
+        # not ibus-mozc: it auto-removes qt5-qtbase, whose %postun fails here
+        # Intel video acceleration and power daemon, unused on AMD hardware
+        - libva-intel-media-driver
+        - intel-gmmlib # libva-intel-media-driver
+        - intel-mediasdk
+        - intel-vpl-gpu-rt
+        - intel-vaapi-driver
+        - intel-lpmd
+
+  # no weak deps: keeps distrobox out
+  - type: dnf
+    repos:
+      cleanup: true
+      copr:
+        - ublue-os/packages
+    install:
+      install-weak-deps: false
+      packages:
+        - uupd
+
+  - type: script
+    scripts:
+      - netbird.sh
