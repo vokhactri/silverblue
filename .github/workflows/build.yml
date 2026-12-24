@@ -19,68 +19,17 @@ on:
 concurrency:
   # only run one build at a time
   group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
-  cancel-in-progress: true
+  # a new push replaces a PR build, but a merge must not cancel the daily build
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
   RECIPE: recipes/index.yml
+  # renovate: datasource=docker depName=ghcr.io/blue-build/cli
+  BLUEBUILD_IMAGE: ghcr.io/blue-build/cli:v0.9-installer
 jobs:
-  # Catch script, workflow and recipe mistakes before the long image build
-  # starts. Every step runs so one push shows all problems.
-  check:
-    name: Fast Check
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    outputs:
-      docs_only: ${{ steps.changes.outputs.docs_only }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 2 # the PR merge commit and its parents
-
-      - name: Run ShellCheck
-        run: |
-          set -euo pipefail
-          # some scripts have no .sh extension, so look for a shell shebang too
-          {
-            git ls-files -z '*.sh'
-            git grep -lzE '^#!.*[/ ](ba)?sh$' -- files
-          } | sort -zu | xargs -0 shellcheck
-
-      - name: Run actionlint
-        if: ${{ !cancelled() }}
-        uses: docker://rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
-
-      - name: Validate recipe
-        if: ${{ !cancelled() }}
-        run: |
-          set -euo pipefail
-          # same CLI image as blue-build/github-action
-          docker create --name bluebuild-installer ghcr.io/blue-build/cli:v0.9-installer
-          docker cp bluebuild-installer:/out/bluebuild "${RUNNER_TEMP}/bluebuild"
-          docker rm bluebuild-installer
-          "${RUNNER_TEMP}/bluebuild" validate "${RECIPE}"
-
-      # Not paths-ignore on pull_request: that never reports the required
-      # "Build Custom Image" check, so the PR could not merge. Keep this step
-      # last: it only runs when the checks above pass.
-      - name: Look for image changes
-        id: changes
-        run: |
-          set -euo pipefail
-          # HEAD^1 is the base branch
-          if git diff --quiet HEAD^1 HEAD -- . \
-            ':(exclude,glob)**/*.md' \
-            ':(exclude).github/workflows/cleanup-old-images.yml'; then
-            echo "Only documentation changed, the image build will be skipped."
-            echo "docs_only=true" >> "${GITHUB_OUTPUT}"
-          fi
-
   # On a push to main, look for the merged PR's image. If a successful PR build
   # produced it from the same tree as the new main commit, give that image the
-  # release tags and sign it instead of building the same thing again.
+  # release tags and sign it instead of building the same thing again. An image
+  # older than latest is not reused: it would bring back outdated packages.
   promote:
     name: Promote PR Image
     if: github.event_name == 'push'
@@ -102,6 +51,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          # build time of an image, in seconds
+          created() {
+            local time
+            time=$(skopeo inspect --no-tags "docker://$1" |
+              jq -er '.Labels["org.opencontainers.image.created"]')
+            date -d "${time}" +%s
+          }
           tree=$(git rev-parse 'HEAD^{tree}')
           # no base check: a stacked PR keeps its parent branch as base when the stack merges into main
           pr=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/pulls" \
@@ -118,8 +74,16 @@ jobs:
             gh run download "${run}" --name pr-image --dir "${dir}" || continue
             if [[ "$(jq -r .tree "${dir}/pr-image.json")" == "${tree}" ]]; then
               echo "PR #${pr} run ${run} built tree ${tree}."
-              echo "image=$(jq -r .image "${dir}/pr-image.json")" >> "${GITHUB_OUTPUT}"
-              echo "digest=$(jq -r .digest "${dir}/pr-image.json")" >> "${GITHUB_OUTPUT}"
+              image=$(jq -r .image "${dir}/pr-image.json")
+              digest=$(jq -r .digest "${dir}/pr-image.json")
+              pr_created=$(created "${image}@${digest}")
+              latest_created=$(created "${image}:latest")
+              if (( pr_created < latest_created )); then
+                echo "That image is older than latest, a full build will run."
+                exit 0
+              fi
+              echo "image=${image}" >> "${GITHUB_OUTPUT}"
+              echo "digest=${digest}" >> "${GITHUB_OUTPUT}"
               exit 0
             fi
           done
@@ -154,52 +118,101 @@ jobs:
 
   bluebuild:
     name: Build Custom Image
-    needs: [check, promote]
-    # runs when promote is skipped (not a push), finds nothing to reuse, or fails,
-    # unless a PR only changes documentation
-    if: ${{ !cancelled() && needs.promote.outputs.promoted != 'true' && needs.check.outputs.docs_only != 'true' }}
+    needs: promote
+    # runs when promote is skipped (not a push), finds nothing to reuse, or fails
+    if: ${{ !cancelled() && needs.promote.outputs.promoted != 'true' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
       id-token: write
     steps:
-      # fail here instead of skipping the job: GitHub counts a skipped required
-      # check as passed, which would let a broken PR merge
-      - name: Require fast check
-        if: github.event_name == 'pull_request' && needs.check.result != 'success'
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2 # the PR merge commit and its parents
+
+      # Not paths-ignore on pull_request: that never reports the required
+      # "Build Custom Image" check, so the PR could not merge.
+      - name: Look for image changes
+        id: changes
         run: |
-          echo "::error::Fast Check did not pass, so the image was not built."
-          exit 1
+          set -euo pipefail
+          # HEAD^1 is the base branch
+          if [[ "${GITHUB_EVENT_NAME}" == pull_request ]] && git diff --quiet HEAD^1 HEAD -- . \
+            ':(exclude,glob)**/*.md' \
+            ':(exclude).github/workflows/cleanup-old-images.yml'; then
+            echo "Only documentation changed, the image build will be skipped."
+          else
+            echo "build=true" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Start pulling images
+        if: steps.changes.outputs.build == 'true'
+        run: bash .github/scripts/build-image.sh pull
+
+      - name: Install BlueBuild
+        run: |
+          set -euo pipefail
+          docker create --name bluebuild-installer "${BLUEBUILD_IMAGE}"
+          sudo docker cp bluebuild-installer:/out/bluebuild /usr/local/bin/bluebuild
+          docker rm bluebuild-installer
+          bluebuild --version
+
+      # Catch script, workflow and recipe mistakes while the images download.
+      # Every check runs so one push shows all problems, then the build stops.
+      - name: Run ShellCheck
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: |
+          set -euo pipefail
+          # some scripts have no .sh extension, so look for a shell shebang too
+          {
+            git ls-files -z '*.sh'
+            git grep -lzE '^#!.*[/ ](ba)?sh$' -- files
+          } | sort -zu | xargs -0 shellcheck
+
+      - name: Run actionlint
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: docker://rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+
+      - name: Validate recipe
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: bluebuild validate "${RECIPE}"
 
       # Leave the squashed linux/amd64 image in Podman for Chunkah.
       - name: Build recipe
-        uses: blue-build/github-action@27cfbb056d0061164c7868fa277f90d394c7e91b # v1.15
-        with:
-          recipe: index.yml
-          cosign_private_key: ""
-          registry_token: ${{ github.token }}
-          pr_event_number: ${{ github.event.number }}
-          maximize_build_space: true
-          squash: true
-          push: false
-
-      - name: Pull Chunkah
-        run: podman pull --retry 5 quay.io/coreos/chunkah:latest
+        if: steps.changes.outputs.build == 'true'
+        env:
+          BB_BUILD_DRIVER: podman
+          BB_USERNAME: ${{ github.repository_owner }}
+          BB_PASSWORD: ${{ github.token }}
+          BB_REGISTRY: ghcr.io
+          BB_REGISTRY_NAMESPACE: ${{ github.repository_owner }}
+          GH_TOKEN: ${{ github.token }}
+          GH_PR_EVENT_NUMBER: ${{ github.event.number }}
+        run: bash .github/scripts/build-image.sh build
 
       - name: Run Chunkah
+        if: steps.changes.outputs.build == 'true'
         env:
           PR_NUMBER: ${{ github.event.number }}
         run: bash .github/scripts/publish-image.sh chunkah
 
       - name: Publish OCI image
         id: publish
+        if: steps.changes.outputs.build == 'true'
         env:
           PR_NUMBER: ${{ github.event.number }}
           REGISTRY_TOKEN: ${{ github.token }}
         run: bash .github/scripts/publish-image.sh build
 
+      - name: Install cosign
+        if: steps.changes.outputs.build == 'true'
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
       - name: Sign image
+        if: steps.changes.outputs.build == 'true'
         env:
           IMAGE: ${{ steps.publish.outputs.image }}
           DIGEST: ${{ steps.publish.outputs.digest }}
@@ -211,7 +224,7 @@ jobs:
       # record which tree the PR image was built from, so the push to main
       # after the merge can reuse it
       - name: Record PR image
-        if: github.event_name == 'pull_request'
+        if: steps.changes.outputs.build == 'true' && github.event_name == 'pull_request'
         env:
           IMAGE: ${{ steps.publish.outputs.image }}
           DIGEST: ${{ steps.publish.outputs.digest }}
@@ -225,7 +238,7 @@ jobs:
           cat "${RUNNER_TEMP}/pr-image.json"
 
       - name: Upload PR image record
-        if: github.event_name == 'pull_request'
+        if: steps.changes.outputs.build == 'true' && github.event_name == 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pr-image

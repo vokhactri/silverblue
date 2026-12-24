@@ -22,7 +22,7 @@ if [[ $1 == chunkah ]]; then
   exec bash .github/scripts/chunkah.sh "${image}:${tags[0]}_linux_amd64" "${work}"
 elif [[ $1 == build ]]; then
   echo "Uploading OCI index and layers to ${image}:${tags[0]}"
-  skopeo copy --all --preserve-digests --retry-times 2 \
+  skopeo copy --all --preserve-digests --retry-times 2 --image-parallel-copies 16 \
     --dest-creds "${GITHUB_ACTOR}:${REGISTRY_TOKEN}" --digestfile "${work}/digest" \
     "oci:${work}/oci" "docker://${image}:${tags[0]}"
   DIGEST=$(cat "${work}/digest")
