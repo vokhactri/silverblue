@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [registry, registry-nobarrier, local, local-nobarrier]
+        test: [local, tmpfs]
         run: [1, 2]
     name: ${{ matrix.test }} ${{ matrix.run }}
     steps:
@@ -22,17 +22,18 @@ jobs:
           set -euo pipefail
           mkdir -p ~/.config/containers/containers.conf.d
           printf '[engine]\nimage_parallel_copies = 16\n' > ~/.config/containers/containers.conf.d/p.conf
-          findmnt -no SOURCE,FSTYPE,OPTIONS /
-          podman info --format '{{.Store.GraphRoot}} {{.Store.GraphDriverName}}'
-          if [[ "${TEST}" == *nobarrier ]]; then
-            sudo mount -o remount,barrier=0,commit=300 /
-          fi
-          if [[ "${TEST}" == registry* ]]; then
-            echo "RESULT ${TEST} pull"
+          free -g; df -h /; lsblk
+          if [[ "${TEST}" == tmpfs ]]; then
+            g=~/.local/share/containers/storage
+            mkdir -p "${g}"
+            sudo mount -t tmpfs -o "size=14G,mode=700,uid=$(id -u),gid=$(id -g)" tmpfs "${g}"
+            echo "RESULT tmpfs pull from registry"
             time podman pull --quiet "${IMAGE}"
+            df -h "${g}"
             exit 0
           fi
           d="${RUNNER_TEMP}/img"
+          mkdir -p "${d}"
           echo "RESULT ${TEST} download only"
           time skopeo copy --quiet --image-parallel-copies 16 "docker://${IMAGE}" "dir:${d}/a"
           sync
