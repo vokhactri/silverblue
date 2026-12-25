@@ -87,3 +87,4 @@ modules:
   - type: script
     scripts:
       - netbird.sh
+      - warp.sh
