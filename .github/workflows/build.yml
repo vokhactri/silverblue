@@ -8,11 +8,14 @@ on:
     # PR branches are built by the pull_request event, so only main needs a push build
     branches:
       - main
-    # don't rebuild if only documentation has changed
+    # don't rebuild if only documentation or the type-check setup has changed
     # keep in sync with the "Look for image changes" step, which does this for PRs
     paths-ignore:
       - "**.md"
       - ".github/workflows/cleanup-old-images.yml"
+      - "jsconfig.json"
+      - "package.json"
+      - "pnpm-lock.yaml"
 
   pull_request:
   workflow_dispatch: # allow manually triggering builds
@@ -137,8 +140,11 @@ jobs:
           # HEAD^1 is the base branch
           if [[ "${GITHUB_EVENT_NAME}" == pull_request ]] && git diff --quiet HEAD^1 HEAD -- . \
             ':(exclude,glob)**/*.md' \
-            ':(exclude).github/workflows/cleanup-old-images.yml'; then
-            echo "Only documentation changed, the image build will be skipped."
+            ':(exclude).github/workflows/cleanup-old-images.yml' \
+            ':(exclude)jsconfig.json' \
+            ':(exclude)package.json' \
+            ':(exclude)pnpm-lock.yaml'; then
+            echo "Nothing in the image changed, the image build will be skipped."
           else
             echo "build=true" >> "${GITHUB_OUTPUT}"
           fi
@@ -155,17 +161,23 @@ jobs:
           docker rm bluebuild-installer
           bluebuild --version
 
-      # Catch script, workflow and recipe mistakes while the images download.
+      # Catch script, extension, workflow and recipe mistakes while the images download.
       # Every check runs so one push shows all problems, then the build stops.
+      # `pnpm check` runs the script and workflow checks locally.
+      - name: Install pnpm
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
       - name: Run ShellCheck
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: bash .github/scripts/shellcheck.sh
+
+      - name: Type-check GNOME extensions
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         run: |
           set -euo pipefail
-          # some scripts have no .sh extension, so look for a shell shebang too
-          {
-            git ls-files -z '*.sh'
-            git grep -lzE '^#!.*[/ ](ba)?sh$' -- files
-          } | sort -zu | xargs -0 shellcheck
+          pnpm install --frozen-lockfile
+          pnpm check:js
 
       - name: Run actionlint
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}

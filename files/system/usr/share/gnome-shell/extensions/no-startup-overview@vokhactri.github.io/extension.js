@@ -2,11 +2,15 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as OverviewControls from 'resource:///org/gnome/shell/ui/overviewControls.js';
 import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
 
-// Loads first among all extensions (session-modes length 3, ahead of
-// blur-my-shell's 2 and single-mode extensions' 1) so it can intercept
-// Main.overview.runStartupAnimation before GNOME Shell's async startup
-// animation shows Overview. If the animation already started or just
-// finished, it immediately hides Overview instead.
+/**
+ * Keep Overview from showing at login
+ *
+ * Loads first among all extensions (session-modes length 3, ahead of
+ * blur-my-shell's 2 and single-mode extensions' 1) so it can intercept
+ * Main.overview.runStartupAnimation before GNOME Shell's async startup
+ * animation shows Overview. If the animation already started or just
+ * finished, it immediately hides Overview instead.
+ */
 export default class NoStartupOverview extends Extension {
     enable() {
         if (Main.sessionMode.currentMode !== 'user')
@@ -24,6 +28,7 @@ export default class NoStartupOverview extends Extension {
                 this._hideOverviewSilently();
 
             this._startupCompleteId = Main.layoutManager.connect(
+                // @ts-expect-error -- @girs/gnome-shell does not type LayoutManager signals in connect()
                 'startup-complete',
                 () => this._restore(false),
             );
@@ -43,6 +48,9 @@ export default class NoStartupOverview extends Extension {
         this._restore(true);
     }
 
+    /**
+     * Hide Overview while its group is transparent, so nothing flashes
+     */
     _hideOverviewSilently() {
         this._hidOverviewGroup = true;
         Main.layoutManager.overviewGroup.opacity = 0;
@@ -52,6 +60,9 @@ export default class NoStartupOverview extends Extension {
         Main.overview.hide();
     }
 
+    /**
+     * Make the Overview group opaque again once Overview is hidden
+     */
     _restoreOpacityOnHidden() {
         if (!this._hidOverviewGroup)
             return;
@@ -69,6 +80,12 @@ export default class NoStartupOverview extends Extension {
         }
     }
 
+    /**
+     * Disconnect signals and undo the changes made to Overview
+     *
+     * @param {boolean} forDisable - true to restore the opacity immediately,
+     *   false to wait until Overview is hidden
+     */
     _restore(forDisable) {
         if (this._startupCompleteId) {
             Main.layoutManager.disconnect(this._startupCompleteId);

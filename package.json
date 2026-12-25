@@ -1,0 +1,15 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "pnpm run \"/^check:/\"",
+    "check:js": "tsc -p jsconfig.json",
+    "check:shell": "bash .github/scripts/shellcheck.sh",
+    "check:workflows": "actionlint"
+  },
+  "devDependencies": {
+    "@girs/gnome-shell": "51.0.1",
+    "typescript": "7.1.2"
+  },
+  "packageManager": "pnpm@12.30.1"
+}
