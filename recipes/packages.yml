@@ -72,6 +72,7 @@ modules:
         - intel-vpl-gpu-rt
         - intel-vaapi-driver
         - intel-lpmd
+        - microcode_ctl # Intel CPU microcode, 17 MB of the initramfs
 
   # no weak deps: keeps distrobox out
   - type: dnf
@@ -88,3 +89,4 @@ modules:
     scripts:
       - netbird.sh
       - warp.sh
+      - initramfs.sh # last: it copies files from the packages above

@@ -1,0 +1,5 @@
+# Realtek USB Wi-Fi adapter that starts as a disk (RTL8852CU). Same switch as
+# the packaged config, without the success check: the adapter comes back on
+# another USB bus, so the check never finds it and boot takes 20 s longer to finish.
+StandardEject=1
+CheckSuccess=0
