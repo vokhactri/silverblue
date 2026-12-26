@@ -50,6 +50,11 @@ modules:
       disabled:
         - rpm-ostreed-automatic.timer
         - flatpak-system-update.timer
+      # The first user lookup at boot starts it, and every lookup then waits
+      # about 4 s while it loads its BPF programs. Only systemd-nspawn, vmspawn
+      # and similar tools run without root need it.
+      masked:
+        - systemd-nsresourced.socket
     user:
       enabled:
         - chezmoi-init.service
