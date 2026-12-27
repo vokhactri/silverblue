@@ -102,11 +102,16 @@ fi
 
 cfg="$(cat <<EOF
 $marker
-# Without the font gfxterm shows no text, so only switch when it loads.
+# Without a font gfxterm shows no text, so only switch when one loads.
 if loadfont \$prefix/fonts/unicode.pf2; then
   insmod all_video
   insmod gfxterm
   set gfxmode=auto
+  terminal_output gfxterm
+elif loadfont (memdisk)/fonts/unicode.pf2; then
+  # Secure Boot blocks the font above. The one built into GRUB is only 16px, so
+  # use 1080p, where it looks as big as 32px on 4K.
+  set gfxmode=1920x1080,auto
   terminal_output gfxterm
 fi
 EOF
