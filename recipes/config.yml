@@ -45,7 +45,6 @@ modules:
         - scx_loader.service
         - tailscaled.service
         - uupd.timer
-        - warp-svc.service
       # uupd updates the system and flatpaks
       disabled:
         - rpm-ostreed-automatic.timer
@@ -60,7 +59,6 @@ modules:
         - chezmoi-init.service
         - fontconfig-sync.service
         - gnome-extensions-ensure.service
-        - warp-desktop-svc.service
       disabled:
         - flatpak-user-update.timer
 
