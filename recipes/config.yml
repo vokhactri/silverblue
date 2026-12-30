@@ -59,6 +59,7 @@ modules:
         - chezmoi-init.service
         - fontconfig-sync.service
         - gnome-extensions-ensure.service
+        - tailscale-systray.service
       disabled:
         - flatpak-user-update.timer
 
