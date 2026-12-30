@@ -42,8 +42,8 @@ modules:
         - gdm-monitors-sync.service
         - greenboot-healthcheck.service
         - greenboot-set-rollback-trigger.service
-        - netbird.service
         - scx_loader.service
+        - tailscaled.service
         - uupd.timer
         - warp-svc.service
       # uupd updates the system and flatpaks
